@@ -1,0 +1,12 @@
+paths:
+  root: "."
+  raw: "data/raw"
+  bronze: "data/parsed/bronze"
+  silver: "data/parsed/silver"
+  gold: "data/parsed/gold"
+  tmp: "data/tmp"
+  imgs: "data/parsed/imgs"
+  ds_name: "ds_out.jsonl"
+hf:
+  hf_repo_id: "Voxel51/high-quality-invoice-images-for-ocr"
+  json_file: "samples.json"
