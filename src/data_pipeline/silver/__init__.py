@@ -1,5 +1,5 @@
 from pathlib import Path
-from .removing_duplicates import drop_duplicates, save_df_to_jsonl, load_to_df
+from .removing_duplicates import drop_duplicates, save_df_to_jsonl, load_to_df, sort_records
 
 
 def run_silver_layer(
@@ -15,9 +15,13 @@ def run_silver_layer(
     )
 
     silver_df = drop_duplicates(bronze_df=bronze_df)
+    silver_df = sort_records(df=silver_df)
 
     save_df_to_jsonl(
         path=output_path,
         filename=output_filename,
         df=silver_df
     )
+
+
+__all__ = [run_silver_layer]

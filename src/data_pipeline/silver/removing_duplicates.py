@@ -1,6 +1,5 @@
-from pathlib import Path
 import pandas as pd
-from ...utils.loading_saving import load_to_df, save_df_to_jsonl
+import re
 
 
 def drop_duplicates(bronze_df: pd.DataFrame) -> pd.DataFrame:
@@ -19,9 +18,12 @@ def drop_duplicates(bronze_df: pd.DataFrame) -> pd.DataFrame:
         raise Exception(e)
 
 
-# run_silver_layer(
-#     inp_path=Path("./data/parsed/bronze"),
-#     inp_filename="ds_out.jsonl",
-#     output_path=Path("./data/parsed/silver"),
-#     output_filename="ds_out.jsonl"
-# )
+def sort_records(df: pd.DataFrame) -> pd.DataFrame:
+    def _extract_num_filepath(col):
+        pattern = r".*-(\d*).jpg"
+        return int(re.search(pattern, col.str).group(1))
+    try:
+        df = df.sort_values(by='filepath', key=_extract_num_filepath)
+        return df
+    except Exception as e:
+        raise Exception(e)
