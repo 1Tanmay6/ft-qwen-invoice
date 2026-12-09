@@ -3,13 +3,17 @@ from pydantic import BaseModel
 
 
 class PathsConfig(BaseModel):
-    root: Path
+    root: str
+    raw: str
     bronze: str
     silver: str
     gold: str
     tmp: str
     imgs: str
     ds_name: str
+    gold_train_name: str
+    gold_val_name: str
+    gold_test_name: str
 
 
 class HFDatasetConfig(BaseModel):

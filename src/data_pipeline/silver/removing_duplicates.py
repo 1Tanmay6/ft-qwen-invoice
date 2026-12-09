@@ -19,11 +19,11 @@ def drop_duplicates(bronze_df: pd.DataFrame) -> pd.DataFrame:
 
 
 def sort_records(df: pd.DataFrame) -> pd.DataFrame:
-    def _extract_num_filepath(col):
-        pattern = r".*-(\d*).jpg"
-        return int(re.search(pattern, col.str).group(1))
+
     try:
-        df = df.sort_values(by='filepath', key=_extract_num_filepath)
+        pattern = r".*-(\d*).jpg"
+        df = df.sort_values(by='filepath', key=lambda col: col.str.extract(
+            pattern, expand=False).astype(int))
         return df
     except Exception as e:
         raise Exception(e)

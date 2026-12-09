@@ -7,6 +7,9 @@ paths:
   tmp: "data/tmp"
   imgs: "data/parsed/imgs"
   ds_name: "ds_out.jsonl"
-hf:
+  gold_train_name: "gold-train.jsonl"
+  gold_val_name: "gold-val.jsonl"
+  gold_test_name: "gold-test.jsonl"
+hf_config:
   hf_repo_id: "Voxel51/high-quality-invoice-images-for-ocr"
   json_file: "samples.json"
