@@ -467,7 +467,7 @@ wheels = [
 [[package]]
 name = "fine-tuning-chatgpt"
 version = "0.1.0"
-source = { virtual = "." }
+source = { editable = "." }
 dependencies = [
     { name = "huggingface-hub" },
     { name = "numpy" },

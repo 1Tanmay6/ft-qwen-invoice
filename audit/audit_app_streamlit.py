@@ -1,7 +1,20 @@
 import os
+import sys
+from pathlib import Path
+
 import pandas as pd
 import streamlit as st
 from PIL import Image
+
+_PROJECT_ROOT = Path(__file__).resolve().parents[1]
+_SRC_DIR = _PROJECT_ROOT / "src"
+if str(_SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(_SRC_DIR))
+
+from utils.logging_utils import configure_logging, get_logger
+
+configure_logging()
+logger = get_logger(__name__)
 
 # --- Page Configuration ---
 st.set_page_config(page_title="Invoice Extraction Auditor", layout="wide")
@@ -9,11 +22,21 @@ st.set_page_config(page_title="Invoice Extraction Auditor", layout="wide")
 INPUT_CSV_PATH = './data/audit/to_be_audited_20_challenging_ex.csv'
 OUTPUT_EXCEL_PATH = "./data/audit/audited_invoices_20_challenging.xlsx"
 
+logger.debug(
+    "Audit app initialized",
+    extra={"input_csv": INPUT_CSV_PATH, "output_excel": OUTPUT_EXCEL_PATH},
+)
+
 
 def transform_filepath(raw_path: str) -> str:
     """Converts 'data/batch1-0564.jpg' -> 'data/audit/invoices/batch1-0564.jpg'."""
     filename = os.path.basename(str(raw_path))
-    return f"data/audit/invoices/{filename}"
+    resolved = f"data/audit/invoices/{filename}"
+    logger.debug(
+        "Transformed filepath",
+        extra={"raw_path": str(raw_path), "resolved_path": resolved},
+    )
+    return resolved
 
 
 def load_initial_dataframe() -> pd.DataFrame:
@@ -21,8 +44,14 @@ def load_initial_dataframe() -> pd.DataFrame:
     Replace this sample DataFrame with your actual data loader
     (e.g., pd.read_csv('invoices.csv') or pd.read_excel('invoices.xlsx')).
     """
-
-    return pd.read_csv(INPUT_CSV_PATH)
+    try:
+        logger.info("Loading audit input dataframe", extra={"input_csv": INPUT_CSV_PATH})
+        df = pd.read_csv(INPUT_CSV_PATH)
+        logger.info("Loaded audit input dataframe", extra={"rows": len(df)})
+        return df
+    except Exception:
+        logger.exception("Failed to load audit input dataframe")
+        raise
 
 
 # --- Initialize Session State ---
@@ -74,6 +103,7 @@ if st.session_state.current_idx >= total_samples:
                 )
     with col_reset:
         if st.button("Review from First Sample"):
+            logger.info("Resetting audit review to first sample")
             st.session_state.current_idx = 0
             st.rerun()
     st.stop()
@@ -91,9 +121,14 @@ left_col, right_col = st.columns([1.2, 1], gap="large")
 with left_col:
     st.markdown(f"**Image Path:** `{resolved_path}`")
     if os.path.exists(resolved_path):
+        logger.debug("Opening invoice image", extra={"index": idx, "resolved_path": resolved_path})
         image = Image.open(resolved_path)
         st.image(image, use_container_width=True)
     else:
+        logger.warning(
+            "Image file not found",
+            extra={"index": idx, "resolved_path": resolved_path},
+        )
         st.warning(
             f"Image file not found at `{resolved_path}`. Verify the path exists locally.")
 
@@ -150,6 +185,7 @@ with right_col:
 
         with btn_col1:
             if st.button("← Previous", disabled=(idx == 0), use_container_width=True):
+                logger.debug("Navigating to previous sample", extra={"from_index": idx})
                 st.session_state.current_idx -= 1
                 st.rerun()
 
@@ -164,8 +200,23 @@ with right_col:
                     ) if status_label == "Incorrect" else ""
 
                     # Save updated DataFrame to Excel immediately after each annotation
-                    st.session_state.df.to_excel(
-                        OUTPUT_EXCEL_PATH, index=False)
+                    try:
+                        st.session_state.df.to_excel(
+                            OUTPUT_EXCEL_PATH, index=False)
+                        logger.info(
+                            "Saved audit annotation",
+                            extra={
+                                "index": idx,
+                                "status": status_label,
+                                "output_excel": OUTPUT_EXCEL_PATH,
+                            },
+                        )
+                    except Exception:
+                        logger.exception(
+                            "Failed to save audit annotation",
+                            extra={"index": idx, "output_excel": OUTPUT_EXCEL_PATH},
+                        )
+                        raise
 
                     st.session_state.current_idx += 1
                     st.rerun()
