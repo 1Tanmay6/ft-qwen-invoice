@@ -25,3 +25,29 @@ class HFDatasetConfig(BaseModel):
 class DataPipelineConfig(BaseModel):
     paths: PathsConfig
     hf_config: HFDatasetConfig
+
+
+class ModelParamsConfig(BaseModel):
+    model: str
+    max_sequence_length: int
+    num_beams: int
+    do_sample: bool
+    thinking: bool
+    output_type: str
+
+
+class DataConfig(BaseModel):
+    test: str
+    val: str
+    train: str
+
+
+class InferenceConfig(BaseModel):
+    params: ModelParamsConfig
+    system_prompt: str
+    data: DataConfig
+
+
+class FineTuneConfig(BaseModel):
+    system_prompt: str
+    data: DataConfig

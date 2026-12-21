@@ -1,0 +1,12 @@
+params:
+  model: "Qwen/Qwen3-0.6B"
+  max_sequence_length: 1024
+  num_beams: 1
+  do_sample: False
+  thinking: False
+  output_type: json
+system_prompt: "data/system_instructions.md"
+data:
+  test: "data/parsed/gold/gold-test.jsonl"
+  val: "data/parsed/gold/gold-val.jsonl"
+  train: "data/parsed/gold/gold-train.jsonl"

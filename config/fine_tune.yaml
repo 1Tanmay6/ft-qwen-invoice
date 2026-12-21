@@ -1,0 +1,5 @@
+system_prompt: "data/system_instructions.md"
+data:
+  test: "data/parsed/gold/gold-test.jsonl"
+  val: "data/parsed/gold/gold-val.jsonl"
+  train: "data/parsed/gold/gold-train.jsonl"
